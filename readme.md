@@ -23,7 +23,7 @@ Advanced Multilingual News adds language-specific and member-group-aware forum n
 ## Installation
 
 1. Open **Admin Center → Package Manager → Download Packages**.
-2. Upload `AdvancedMultilingualNews-1.0.12.zip`.
+2. Upload `AdvancedMultilingualNews-1.0.13.zip`.
 3. Install the package.
 
 Existing SMF news is imported on the first installation and assigned to all known groups.

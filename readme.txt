@@ -1,5 +1,5 @@
 [b]Advanced Multilingual News[/b]
-Version 1.0.12
+Version 1.0.13
 
 [b]Compatibility[/b]
 SMF 2.1.0 - 2.1.99

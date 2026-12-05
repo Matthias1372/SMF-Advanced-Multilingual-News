@@ -2,6 +2,12 @@
 
 All notable changes to Advanced Multilingual News are documented in this file.
 
+## 1.0.13
+
+- Moved all presentation rules from the template into `AMNMultilingualNews.css`.
+- Registers the group-selection JavaScript through SMF's `addInlineJavaScript()` API.
+- Replaced native `htmlspecialchars()` calls with SMF's `$smcFunc['htmlspecialchars']()` wrapper.
+
 ## 1.0.12
 
 - Added a direct-access guard to the template file for consistency and defense in depth.

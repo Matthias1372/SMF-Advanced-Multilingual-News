@@ -4,7 +4,7 @@
  * Advanced Multilingual News for SMF 2.1
  *
  * @package AdvancedMultilingualNews
- * @version 1.0.12
+ * @version 1.0.13
  * @author Matthias
  * @copyright 2026 Matthias
  * @license BSD-3-Clause
@@ -71,6 +71,7 @@ function amn_multilingualnews_edit_news()
 	isAllowedTo('edit_news');
 	loadLanguage('AMNMultilingualNews');
 	loadTemplate('AMNMultilingualNews');
+	loadCSSFile('AMNMultilingualNews.css', array('minimize' => true), 'amn_multilingualnews');
 	require_once($sourcedir . '/Subs-Post.php');
 
 	$languages = amn_multilingualnews_get_languages();
@@ -154,11 +155,13 @@ function amn_multilingualnews_edit_news()
  */
 function amn_multilingualnews_prepare_submitted_entry($entry, $submitted, $languages, $groups)
 {
+	global $smcFunc;
+
 	$entry['enabled'] = !empty($submitted['enabled']);
 	$entry['texts'] = array();
 	$submitted_texts = !empty($submitted['texts']) && is_array($submitted['texts']) ? $submitted['texts'] : array();
 	foreach (array_keys($languages) as $lang)
-		$entry['texts'][$lang] = htmlspecialchars(isset($submitted_texts[$lang]) ? (string) $submitted_texts[$lang] : '', ENT_QUOTES, 'UTF-8');
+		$entry['texts'][$lang] = $smcFunc['htmlspecialchars'](isset($submitted_texts[$lang]) ? (string) $submitted_texts[$lang] : '', ENT_QUOTES);
 
 	$entry['groups'] = amn_multilingualnews_filter_groups(isset($submitted['groups']) ? $submitted['groups'] : array(), $groups);
 
@@ -201,6 +204,8 @@ function amn_multilingualnews_filter_groups($submitted_groups, $groups)
  */
 function amn_multilingualnews_build_previews($submitted, $languages)
 {
+	global $smcFunc;
+
 	$previews = array();
 	$submitted_texts = !empty($submitted['texts']) && is_array($submitted['texts']) ? $submitted['texts'] : array();
 	foreach (array_keys($languages) as $lang)
@@ -212,7 +217,7 @@ function amn_multilingualnews_build_previews($submitted, $languages)
 			continue;
 		}
 
-		$body = htmlspecialchars($body, ENT_QUOTES, 'UTF-8');
+		$body = $smcFunc['htmlspecialchars']($body, ENT_QUOTES);
 		preparsecode($body);
 		$previews[$lang] = preg_replace(
 			'~<([/]?)form[^>]*?[>]*>~i',
@@ -481,7 +486,7 @@ function amn_multilingualnews_save_entry_details($id_news, $entry, $languages, $
 		if ($body === '')
 			continue;
 
-		$body = htmlspecialchars($body, ENT_QUOTES, 'UTF-8');
+		$body = $smcFunc['htmlspecialchars']($body, ENT_QUOTES);
 		preparsecode($body);
 		$text_rows[] = array($id_news, $lang, $body);
 	}

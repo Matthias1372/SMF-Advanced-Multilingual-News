@@ -4,7 +4,7 @@
  * Advanced Multilingual News for SMF 2.1
  *
  * @package AdvancedMultilingualNews
- * @version 1.0.12
+ * @version 1.0.13
  * @author Matthias
  * @copyright 2026 Matthias
  * @license BSD-3-Clause

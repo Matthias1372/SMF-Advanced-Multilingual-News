@@ -3,11 +3,12 @@
 <package-info xmlns="https://www.simplemachines.org/xml/package-info" xmlns:smf="https://www.simplemachines.org/">
 	<id>Matthias:advancedmultilingualnews</id>
 	<name>Advanced Multilingual News</name>
-	<version>1.0.12</version>
+	<version>1.0.13</version>
 	<type>modification</type>
 	<install for="2.1 - 2.1.99">
 		<require-file name="Sources/AMNMultilingualNews.php" destination="$sourcedir" />
 		<require-file name="Themes/default/AMNMultilingualNews.template.php" destination="$themedir" />
+		<require-file name="Themes/default/css/AMNMultilingualNews.css" destination="$themedir/css" />
 		<require-file name="Themes/default/languages/AMNMultilingualNews.english.php" destination="$languagedir" />
 		<require-file name="Themes/default/languages/AMNMultilingualNews.german.php" destination="$languagedir" />
 		<hook hook="integrate_manage_news" function="amn_multilingualnews_manage_news" file="$sourcedir/AMNMultilingualNews.php" />
@@ -22,6 +23,7 @@
 		<hook hook="integrate_manage_news" function="amn_multilingualnews_manage_news" file="$sourcedir/AMNMultilingualNews.php" reverse="true" />
 		<remove-file name="$sourcedir/AMNMultilingualNews.php" />
 		<remove-file name="$themedir/AMNMultilingualNews.template.php" />
+		<remove-file name="$themedir/css/AMNMultilingualNews.css" />
 		<remove-file name="$languagedir/AMNMultilingualNews.english.php" />
 		<remove-file name="$languagedir/AMNMultilingualNews.german.php" />
 	</uninstall>

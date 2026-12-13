@@ -4,7 +4,7 @@
  * Advanced Multilingual News for SMF 2.1
  *
  * @package AdvancedMultilingualNews
- * @version 1.0.13
+ * @version 1.0.14
  * @author Matthias
  * @copyright 2026 Matthias
  * @license BSD-3-Clause
@@ -460,6 +460,8 @@ function amn_multilingualnews_save_news($languages, $groups)
 		$smcFunc['db_transaction']('rollback');
 		fatal_lang_error('amn_database_error', false);
 	}
+
+	amn_multilingualnews_bump_cache_version();
 }
 
 /**
@@ -541,6 +543,21 @@ function amn_multilingualnews_delete_news($ids)
 		$smcFunc['db_transaction']('rollback');
 		fatal_lang_error('amn_database_error', false);
 	}
+
+	amn_multilingualnews_bump_cache_version();
+}
+
+/**
+ * Invalidate all cached group/language combinations after a successful write.
+ *
+ * @return void
+ */
+function amn_multilingualnews_bump_cache_version()
+{
+	global $modSettings;
+
+	$version = isset($modSettings['amn_news_cache_version']) ? (int) $modSettings['amn_news_cache_version'] : 0;
+	updateSettings(array('amn_news_cache_version' => $version + 1));
 }
 
 /**
@@ -559,19 +576,28 @@ function amn_multilingualnews_get_visible_news($current_language, $groups)
 	$groups = array_values(array_unique(array_map('intval', (array) $groups)));
 	if (empty($groups))
 		$groups = array(-1);
+	sort($groups, SORT_NUMERIC);
+
+	$cache_version = isset($modSettings['amn_news_cache_version']) ? (int) $modSettings['amn_news_cache_version'] : 0;
+	$cache_key = 'amn_news_' . md5($current_language . "\0" . $fallback . "\0" . implode(',', $groups) . "\0" . $cache_version);
+	$news = cache_get_data($cache_key, 3600);
+	if (is_array($news))
+		return $news;
 
 	// An entry with no group rows is deliberately visible to nobody.
 	$request = $smcFunc['db_query']('', '
-		SELECT n.id_news, n.position,
-			COALESCE(cur.body, def.body) AS body
+		SELECT COALESCE(cur.body, def.body) AS body
 		FROM {db_prefix}amn_multilingual_news AS n
-		INNER JOIN {db_prefix}amn_multilingual_news_groups AS g ON (g.id_news = n.id_news)
 		LEFT JOIN {db_prefix}amn_multilingual_news_texts AS cur ON (cur.id_news = n.id_news AND cur.language = {string:current_language})
 		LEFT JOIN {db_prefix}amn_multilingual_news_texts AS def ON (def.id_news = n.id_news AND def.language = {string:fallback_language})
 		WHERE n.enabled = {int:enabled}
-			AND g.id_group IN ({array_int:groups})
 			AND COALESCE(cur.body, def.body) IS NOT NULL
-		GROUP BY n.id_news, n.position, cur.body, def.body
+			AND EXISTS (
+				SELECT 1
+				FROM {db_prefix}amn_multilingual_news_groups AS g
+				WHERE g.id_news = n.id_news
+					AND g.id_group IN ({array_int:groups})
+			)
 		ORDER BY n.position, n.id_news',
 		array(
 			'current_language' => $current_language,
@@ -585,6 +611,7 @@ function amn_multilingualnews_get_visible_news($current_language, $groups)
 	while ($row = $smcFunc['db_fetch_assoc']($request))
 		$news[] = $row['body'];
 	$smcFunc['db_free_result']($request);
+	cache_put_data($cache_key, $news, 3600);
 
 	return $news;
 }

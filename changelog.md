@@ -2,6 +2,13 @@
 
 All notable changes to Advanced Multilingual News are documented in this file.
 
+## 1.0.14
+
+- Respects SMF's **Remove all data associated with this modification** choice during uninstallation.
+- Creates all database tables before registering integration hooks and removes hooks before running uninstall data migration.
+- Replaced the per-request group join and `GROUP BY` over news text with an `EXISTS` filter.
+- Added language/group-aware news caching with version-based invalidation after successful saves and deletions.
+
 ## 1.0.13
 
 - Moved all presentation rules from the template into `AMNMultilingualNews.css`.

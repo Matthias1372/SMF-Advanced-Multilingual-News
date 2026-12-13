@@ -4,7 +4,7 @@
  * Advanced Multilingual News for SMF 2.1
  *
  * @package AdvancedMultilingualNews
- * @version 1.0.13
+ * @version 1.0.14
  * @author Matthias
  * @copyright 2026 Matthias
  * @license BSD-3-Clause
@@ -106,4 +106,8 @@ if ($count === 0 && !empty($modSettings['news']))
 		throw $e;
 	}
 }
+
+// Ensure a reinstall never reuses cached news from an earlier installation.
+$cache_version = isset($modSettings['amn_news_cache_version']) ? (int) $modSettings['amn_news_cache_version'] : 0;
+updateSettings(array('amn_news_cache_version' => $cache_version + 1));
 
